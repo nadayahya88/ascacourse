@@ -1083,7 +1083,7 @@ function initLive(){
     setLang(currentLang);
   }
   function show(){
-    stage.innerHTML = '<iframe src="'+url+'" class="absolute inset-0 w-full h-full" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Live"></iframe>';
+    stage.innerHTML = '<iframe src="'+url+'" class="absolute inset-0 w-full h-full" frameborder="0" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="Live"></iframe>';
   }
   function tick(){
     if(url && (!start || Date.now() >= start.getTime() - 15*60*1000)){ show(); return true; }
