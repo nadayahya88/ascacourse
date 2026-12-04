@@ -308,7 +308,6 @@ html[dir="rtl"] .tile2-go svg{transform:scaleX(-1);}
       </div>
     </div>
     <div class="flex flex-wrap justify-center gap-3">
-      <a data-only-inperson="1" href="https://maps.app.goo.gl/AEhpjBUfpo9Cn5bs5" target="_blank" rel="noopener" class="bg-white hover:bg-sky border border-navy/10 text-navy font-bold text-sm px-6 py-3 rounded-full shadow-sm transition" data-i18n="dub_map">📍 موقع الكورس على الخريطة</a>
       <button type="button" onclick="openRegGate('dubai')" class="ripple-btn bg-gold hover:bg-gold-light text-navy font-black px-6 py-3 rounded-full shadow-lg shadow-gold/30 text-sm" data-i18n="dub_cta" data-k-inperson="dub_cta" data-k-live="dub_cta_live">سجّل في الكورس الحضوري</button>
       <a href="https://ipg.comtrust.ae/e/nvoice/i?n=c874e10996564d05a70cb001183146a1" target="_blank" rel="noopener" class="bg-navy hover:bg-navy/90 text-white font-black px-6 py-3 rounded-full shadow-lg text-sm" data-i18n="dub_deposit">💳 ادفع 300 درهم واحجز مكانك في الكورس</a>
       <a href="https://wa.me/971588243192" target="_blank" rel="noopener" class="bg-[#25D366] hover:brightness-110 text-white font-bold px-6 py-3 rounded-full text-sm" data-i18n="dub_wa">للاستفسار عبر واتساب</a>
@@ -1048,8 +1047,17 @@ function portalTab(t){
     document.getElementById('tab-'+k).classList.toggle('active', k===t);
   });
 }
+// Daily live link: asca-uae.com/?live=<YouTube link or video ID> opens the live room with that stream
+const LIVE_PARAM_ID = (function(){
+  try{
+    const v = new URLSearchParams(location.search).get('live');
+    if(!v) return '';
+    const m = v.match(/(?:youtu\.be\/|youtube\.com\/(?:live\/|watch\?v=|embed\/))([A-Za-z0-9_-]{11})/) || v.match(/^([A-Za-z0-9_-]{11})$/);
+    return m ? m[1] : '';
+  }catch(e){ return ''; }
+})();
 (function(){
-  const hasLive = !!(SITE_CONFIG.liveEmbedUrl || SITE_CONFIG.liveStartsAt);
+  const hasLive = !!(LIVE_PARAM_ID || SITE_CONFIG.liveEmbedUrl || SITE_CONFIG.liveStartsAt);
   const hasExam = SITE_CONFIG.exams.length > 0;
   if(!hasLive && !hasExam) return;
   document.getElementById('portal').classList.remove('hidden');
@@ -1059,12 +1067,13 @@ function portalTab(t){
   portalTab(hasLive ? 'live' : 'exam');
   if(hasLive) initLive();
   if(hasExam) examList();
+  if(LIVE_PARAM_ID) setTimeout(function(){ document.getElementById('portal').scrollIntoView({behavior:'smooth'}); }, 400);
 })();
 
 function initLive(){
   const stage = document.getElementById('liveStage');
-  const url = SITE_CONFIG.liveEmbedUrl;
-  const start = SITE_CONFIG.liveStartsAt ? new Date(SITE_CONFIG.liveStartsAt) : null;
+  const url = LIVE_PARAM_ID ? ('https://www.youtube.com/embed/'+LIVE_PARAM_ID+'?rel=0') : SITE_CONFIG.liveEmbedUrl;
+  const start = (!LIVE_PARAM_ID && SITE_CONFIG.liveStartsAt) ? new Date(SITE_CONFIG.liveStartsAt) : null;
   function waiting(){
     stage.innerHTML = '<div class="absolute inset-0 flex flex-col items-center justify-center text-center text-white p-6" style="background:linear-gradient(155deg,#0E3A5C,#040E1C)">'
       + '<div class="text-4xl mb-3">🔴</div>'
@@ -1073,7 +1082,7 @@ function initLive(){
     setLang(currentLang);
   }
   function show(){
-    stage.innerHTML = '<iframe src="'+url+'" class="absolute inset-0 w-full h-full" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Live"></iframe>';
+    stage.innerHTML = '<iframe src="'+url+'" class="absolute inset-0 w-full h-full" frameborder="0" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="Live"></iframe>';
   }
   function tick(){
     if(url && (!start || Date.now() >= start.getTime() - 15*60*1000)){ show(); return true; }
